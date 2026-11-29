@@ -17,10 +17,11 @@ and pretrained Sentence Transformers embeddings.
   or request another batch without losing selections.
 - An editable career identity combines confirmed education, experiences and skills.
   Add/remove entries, copy the statement, or save the profile to an account.
-- Explore twelve career possibilities in a constellation, then inspect skills and gaps.
-  The desktop map fits the viewport with six spacious career entries per page.
-  Previous/next controls reveal all twelve results; phones use a readable vertical
-  list. Selecting a career opens its full details.
+- Explore the top three career matches and compare the profile evidence behind them.
+  The optional computing pilot includes work samples in data analysis, software
+  development and database management using one attendance dataset. Related
+  careers can share a sample. Choose a career after trying the available tasks,
+  then build a roadmap with its practice exercise in week one.
 - Take action with resume review, resume and cover-letter drafting, or a
   four-week learning roadmap. The career identity and manual document starters
   use confirmed profile details. Optional AI writing uses the backend Gemini

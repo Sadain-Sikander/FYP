@@ -35,7 +35,7 @@ test("refresh restores career results, action drafts and the identity tab withou
   const identity = "I build reliable reporting tools using Python and SQL.";
   await page.getByLabel("Career identity statement").fill(identity);
   await button(page, "Explore paths").click();
-  await expect(page.locator(".career-node")).toHaveCount(6, {
+  await expect(page.locator(".career-node")).toHaveCount(3, {
     timeout: 120000,
   });
   const titles = await page.locator(".career-node strong").allTextContents();

@@ -32,6 +32,8 @@ import {
 const API = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 export default function DiscoveryFlow({
   form,
+  comparison,
+  trialExercise,
   draft,
   setDraft,
   update,
@@ -942,6 +944,8 @@ export default function DiscoveryFlow({
       )}
       {completed && view === "paths" && (
         <CareerLandscape
+          comparison={comparison}
+          trialExercise={trialExercise}
           results={results}
           selected={selected}
           gap={gap}

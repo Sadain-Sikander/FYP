@@ -73,7 +73,7 @@ test("light theme covers mobile choices, real results, and the roadmap dialog", 
     fullPage: true,
   });
   await button(page, "Explore paths").click();
-  await expect(page.locator(".career-node")).toHaveCount(12, {
+  await expect(page.locator(".career-node")).toHaveCount(3, {
     timeout: 120000,
   });
   await page.locator(".career-node").first().click();
@@ -87,7 +87,7 @@ test("light theme covers mobile choices, real results, and the roadmap dialog", 
   await page.screenshot({ path: "test-results/theme-light-roadmap.png" });
   await page.keyboard.press("Escape");
   await toggle(page).click();
-  await expect(page.locator(".career-node")).toHaveCount(12);
+  await expect(page.locator(".career-node")).toHaveCount(3);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

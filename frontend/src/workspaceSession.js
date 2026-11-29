@@ -1,3 +1,5 @@
+import { trialFor } from "./careerTrials";
+
 // A tab-scoped draft, separate from explicitly saved account data.
 const KEY = "careerbridge-workspace-v1";
 const LOGIN_INTENT = "careerbridge-login-intent";
@@ -126,8 +128,7 @@ export function readWorkspaceSession(user, emptyProfile, emptyDraft) {
       (!object(d.action) ||
         Object.entries(d.action).some(
           ([key, value]) =>
-            key !== "letterWriting" &&
-            typeof value !== "string",
+            key !== "letterWriting" && typeof value !== "string",
         ))
     )
       return null;
@@ -138,6 +139,27 @@ export function readWorkspaceSession(user, emptyProfile, emptyDraft) {
       return null;
     if (!Array.isArray(s.results) || !s.results.every(career)) return null;
     if (s.selected && !career(s.selected)) return null;
+    const trial = s.trialDraft;
+    if (trial) {
+      const top = s.results.slice(0, 3);
+      const validAnswer = ([id, answer]) => {
+        const task = trialFor(top.find((career) => career.id === id));
+        return (
+          task &&
+          Number.isInteger(answer) &&
+          answer >= 0 &&
+          answer < task.options.length
+        );
+      };
+      if (
+        !object(trial.answers) ||
+        !Object.entries(trial.answers).every(validAnswer) ||
+        (trial.preference !== "" &&
+          !top.some((career) => career.id === trial.preference))
+      ) {
+        s.trialDraft = null;
+      }
+    }
     if (
       s.gap &&
       (!object(s.gap) ||
@@ -179,6 +201,7 @@ export function readWorkspaceSession(user, emptyProfile, emptyDraft) {
       return null;
     return {
       ...s,
+      results: s.results.slice(0, 3),
       form: Object.fromEntries(
         Object.keys(emptyProfile).map((key) => [key, s.form[key]]),
       ),

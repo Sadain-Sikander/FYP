@@ -186,11 +186,11 @@ test("real mobile journey reaches careers, roadmap, cover letter download, and r
     ),
   ).toBe(true);
   await button(page, "Explore paths").click();
-  await expect(page.locator(".career-node")).toHaveCount(12, {
+  await expect(page.locator(".career-node")).toHaveCount(3, {
     timeout: 120000,
   });
   await page.setViewportSize({ width: 1440, height: 960 });
-  await expect(page.locator(".career-node")).toHaveCount(6);
+  await expect(page.locator(".career-node")).toHaveCount(3);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.locator(".career-node").evaluateAll(async (nodes) => {
     await Promise.all(

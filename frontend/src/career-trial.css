@@ -1,0 +1,61 @@
+.career-trial .career-detail-content {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.career-trial h2 {
+  padding-inline-end: 2rem;
+}
+.career-trial h3 {
+  margin: 1.25rem 0 0.5rem;
+}
+.career-trial p {
+  line-height: 1.5;
+}
+.career-trial .trial-career,
+.career-trial fieldset {
+  border: 1px solid currentColor;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin: 1rem 0;
+  min-width: 0;
+}
+.career-trial .trial-career h3 {
+  margin-top: 0;
+}
+.career-trial legend {
+  padding: 0 0.4rem;
+  font-weight: 600;
+}
+.career-trial label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  margin: 0.65rem 0;
+}
+.career-trial input {
+  accent-color: currentColor;
+  flex-shrink: 0;
+}
+.career-trial blockquote {
+  margin: 0.7rem 0;
+  padding-inline-start: 0.8rem;
+  border-inline-start: 2px solid currentColor;
+}
+.career-trial table {
+  width: 100%;
+  text-align: start;
+  border-collapse: collapse;
+}
+.career-trial td,
+.career-trial th {
+  padding: 0.45rem;
+  text-align: start;
+  border-bottom: 1px solid currentColor;
+}
+.career-trial caption {
+  text-align: start;
+  padding-block: 0.4rem;
+}
+.career-trial {
+  text-align: start;
+}

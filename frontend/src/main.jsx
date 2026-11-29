@@ -1,3 +1,5 @@
+import CareerTrial from "./CareerTrial";
+import { trialFor } from "./careerTrials";
 import AccountIdentity from "./AccountIdentity";
 import AccountSetup from "./AccountSetup";
 import { accountName } from "./accountIdentity";
@@ -146,6 +148,10 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
     () => restored?.skillReviews || {},
   );
   const [roadmap, setRoadmap] = useState(() => restored?.roadmap ?? null);
+  const [trialDraft, setTrialDraft] = useState(restored?.trialDraft || null);
+  const [trialCareerId, setTrialCareerId] = useState(
+    restored?.trialCareerId || "",
+  );
   const [pending, setPending] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -205,6 +211,8 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
       selected,
       gap,
       skillReviews,
+      trialDraft,
+      trialCareerId,
       roadmap,
     });
   }, [
@@ -220,6 +228,8 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
     selected,
     gap,
     skillReviews,
+    trialDraft,
+    trialCareerId,
     roadmap,
   ]);
 
@@ -234,6 +244,8 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
 
   function clearAnalysis() {
     setSkillReviews({});
+    setTrialDraft(null);
+    setTrialCareerId("");
     analysisRequest.current.controller?.abort();
     analysisRequest.current.version += 1;
     setPending("");
@@ -387,6 +399,11 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
     setSaving(true);
     setSaveMessage("");
     try {
+      if (table === "saved_careers") {
+        data = { ...data };
+        delete data.profile_excerpt;
+        delete data.fromBookmark;
+      }
       await saveUserData(table, user.id, data, careerId);
       if (version === saveRequest.current) {
         setSaveMessage("Saved to your account.");
@@ -484,10 +501,10 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
         ...form,
         skills: splitSkills(form.skills),
         identity_statement: identity,
-        top_k: guided ? 12 : 6,
+        top_k: 3,
       },
       (data) => {
-        setResults(data.results || []);
+        setResults((data.results || []).slice(0, 3));
         if (!data.results?.length)
           setError(
             "No careers were returned. Add more detail to your profile and try again.",
@@ -577,6 +594,9 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
     });
   }
 
+  const trialExercise =
+    selected?.id === trialCareerId ? trialFor(selected)?.exercise : undefined;
+
   function makeRoadmap() {
     if (!selected) return;
     analyze(
@@ -598,6 +618,23 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
         weeks: 4,
       },
       (data) => {
+        if (trialExercise && data.milestones?.length) {
+          const [first, ...rest] = data.milestones;
+          data = {
+            ...data,
+            includesCareerTrial: true,
+            milestones: [
+              {
+                ...first,
+                tasks: [
+                  trialExercise,
+                  ...first.tasks.filter((task) => task !== trialExercise),
+                ],
+              },
+              ...rest,
+            ],
+          };
+        }
         setRoadmap(data);
         setTimeout(
           () =>
@@ -634,10 +671,27 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
     </label>
   );
 
+  const rankedCareers = results.filter((career) => !career.fromBookmark);
+  const comparison = rankedCareers.length > 0 && (
+    <CareerTrial
+      results={rankedCareers}
+      draft={trialDraft}
+      onChange={setTrialDraft}
+      pending={pending}
+      onChoose={(career) => {
+        setTrialCareerId(trialFor(career) ? career.id : "");
+        selectCareer(career);
+        if (guided) setOpenSavedCareer(true);
+      }}
+    />
+  );
+
   if (guided) {
     return (
       <>
         <DiscoveryFlow
+          comparison={comparison}
+          trialExercise={trialExercise}
           form={form}
           draft={discoveryDraft}
           setDraft={setDiscoveryDraft}
@@ -696,10 +750,9 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
               setSavedOpen(false);
             }}
             onCareer={(career) => {
-              setResults((old) => [
-                career,
-                ...old.filter((item) => item.id !== career.id),
-              ]);
+              setResults((old) =>
+                old.length ? old : [{ ...career, fromBookmark: true }],
+              );
               setDiscoveryDraft((old) => ({
                 ...old,
                 stage: "identity",
@@ -712,6 +765,7 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
             }}
             onRoadmap={(data) => {
               clearAnalysis();
+              if (data.includesCareerTrial) setTrialCareerId(data.career.id);
               setSelected({ ...data.career, description: "" });
               setRoadmap(data);
               setDiscoveryDraft((old) => ({
@@ -904,6 +958,8 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
               onCareer={selectCareer}
               onRoadmap={(data) => {
                 clearAnalysis();
+                if (data.includesCareerTrial) setTrialCareerId(data.career.id);
+                setSelected({ ...data.career, description: "" });
                 setRoadmap(data);
                 setTimeout(
                   () =>
@@ -1360,6 +1416,7 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
                   {results.length} paths to consider
                 </span>
               </div>
+              {comparison}
               <div className="career-grid">
                 {results.map((career, index) => (
                   <article
@@ -1483,6 +1540,7 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
                 <button
                   className="primary-button"
                   disabled={!!pending}
+                  title={trialExercise}
                   onClick={makeRoadmap}
                 >
                   {pending === "roadmap" ? (

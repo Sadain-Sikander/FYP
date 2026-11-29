@@ -30,7 +30,7 @@ test("home, manual recommendations, roadmap, automatic resume fill and resume re
   await experience.fill("My original web project.");
   await skills.fill("Python, SQL, Figma");
   await recommend.click();
-  await expect(page.locator(".career-card")).toHaveCount(6, {
+  await expect(page.locator(".career-card")).toHaveCount(3, {
     timeout: 120000,
   });
   await page.getByRole("button", { name: "Explore this path" }).first().click();
@@ -65,7 +65,7 @@ test("home, manual recommendations, roadmap, automatic resume fill and resume re
   const reviewed = page.getByRole("checkbox", { name: /I've reviewed/ });
   await reviewed.check();
   await recommend.click();
-  await expect(page.locator(".career-card")).toHaveCount(6, {
+  await expect(page.locator(".career-card")).toHaveCount(3, {
     timeout: 120000,
   });
   await skills.fill("Python, SQL, Docker");

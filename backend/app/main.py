@@ -107,7 +107,7 @@ class ProfileRequest(BaseModel):
     career_goals: str = ""
     preferred_industries: str = ""
     identity_statement: str = Field(default="", max_length=6000)
-    top_k: int = Field(default=10, ge=1, le=25)
+    top_k: int = Field(default=3, ge=1, le=25)
 
 SkillText = Annotated[str, Field(min_length=1, max_length=200)]
 
@@ -262,6 +262,7 @@ def recommend_careers(profile: ProfileRequest):
     field_similarities = career_embeddings @ vectors.T
     similarities = field_similarities.mean(axis=1)
     field_labels = list(fields.values())
+    field_texts = list(fields)
 
     results = []
     seen_ids = set()
@@ -273,13 +274,17 @@ def recommend_careers(profile: ProfileRequest):
         if career_id in seen_ids:
             continue
         seen_ids.add(career_id)
+        closest = int(field_similarities[idx].argmax())
+        excerpt = field_texts[closest]
         results.append({
+            "closest_field": field_labels[closest],
+            "profile_excerpt": excerpt if len(excerpt) <= 240 else excerpt[:240].rstrip() + "…",
             "id": career_id,
             "title": str(row["title"]),
             "description": str(row["description"]),
             "source": str(row["source"]),
             "semantic_similarity": round(float(similarities[idx]), 4),
-            "explanation": f"Your {field_labels[field_similarities[idx].argmax()]} is the closest part of your profile to this occupation’s title and description.",
+            "explanation": f"Your {field_labels[closest]} is the closest part of your profile to this occupation’s title and description.",
         })
         if len(results) >= profile.top_k:
             break

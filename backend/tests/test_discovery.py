@@ -84,6 +84,9 @@ def test_long_experience_does_not_displace_skills_or_edited_identity(catalogue):
     developer, nurse = response.json()["results"]
     assert developer["id"] == "tech"
     assert "listed skills" in developer["explanation"]
+    assert developer["profile_excerpt"] == "Technology"
+    assert developer["closest_field"] == "listed skills"
+    assert nurse["profile_excerpt"] == experience[:240].rstrip() + "…"
     assert "experience" in nurse["explanation"]
 
 

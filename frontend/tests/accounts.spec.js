@@ -127,7 +127,7 @@ test("account UI handles errors, saves and restores profiles, signs out without 
   await page
     .getByRole("button", { name: "Explore my careers", exact: true })
     .click();
-  await expect(page.locator(".career-card")).toHaveCount(6, {
+  await expect(page.locator(".career-card")).toHaveCount(3, {
     timeout: 120000,
   });
   await page
@@ -268,7 +268,7 @@ test("guided identity, career, and roadmap save to the account and restore", asy
   await page
     .getByRole("button", { name: "Explore paths", exact: true })
     .click();
-  await expect(page.locator(".career-node")).toHaveCount(6, {
+  await expect(page.locator(".career-node")).toHaveCount(3, {
     timeout: 120000,
   });
   await page.locator(".career-node").first().click();
@@ -287,7 +287,7 @@ test("guided identity, career, and roadmap save to the account and restore", asy
     rows.saved_roadmaps[0].career_id,
   );
   await page.reload();
-  await expect(page.locator(".career-node")).toHaveCount(6);
+  await expect(page.locator(".career-node")).toHaveCount(3);
   await page.getByRole("button", { name: "Career identity tab" }).click();
   await page.getByRole("button", { name: "Use full profile editor" }).click();
   await page.getByRole("button", { name: "Load saved profile" }).click();
