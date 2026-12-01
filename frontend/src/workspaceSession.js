@@ -1,4 +1,4 @@
-import { trialFor } from "./careerTrials";
+import { assessmentItems, validAnswer } from "./careerTrials";
 
 // A tab-scoped draft, separate from explicitly saved account data.
 const KEY = "careerbridge-workspace-v1";
@@ -142,18 +142,14 @@ export function readWorkspaceSession(user, emptyProfile, emptyDraft) {
     const trial = s.trialDraft;
     if (trial) {
       const top = s.results.slice(0, 3);
-      const validAnswer = ([id, answer]) => {
-        const task = trialFor(top.find((career) => career.id === id));
-        return (
-          task &&
-          Number.isInteger(answer) &&
-          answer >= 0 &&
-          answer < task.options.length
-        );
+      const items = assessmentItems(top);
+      const validEntry = ([id, answer]) => {
+        const item = items.find(({ career }) => career.id === id);
+        return item && validAnswer(item.task, answer);
       };
       if (
         !object(trial.answers) ||
-        !Object.entries(trial.answers).every(validAnswer) ||
+        !Object.entries(trial.answers).every(validEntry) ||
         (trial.preference !== "" &&
           !top.some((career) => career.id === trial.preference))
       ) {

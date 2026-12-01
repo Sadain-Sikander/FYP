@@ -18,10 +18,10 @@ and pretrained Sentence Transformers embeddings.
 - An editable career identity combines confirmed education, experiences and skills.
   Add/remove entries, copy the statement, or save the profile to an account.
 - Explore the top three career matches and compare the profile evidence behind them.
-  The optional computing pilot includes work samples in data analysis, software
-  development and database management using one attendance dataset. Related
-  careers can share a sample. Choose a career after trying the available tasks,
-  then build a roadmap with its practice exercise in week one.
+  Select **Start career assessment** to try one task per match. Selected computing
+  careers have scored scenarios. Other careers use a written assignment and a
+  self-review checklist. Submit the assessment for feedback, then choose a career
+  to include its practice exercise in week one of your roadmap.
 - Take action with resume review, resume and cover-letter drafting, or a
   four-week learning roadmap. The career identity and manual document starters
   use confirmed profile details. Optional AI writing uses the backend Gemini

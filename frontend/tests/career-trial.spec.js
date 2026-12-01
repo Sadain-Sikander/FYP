@@ -39,9 +39,10 @@ test("compare the top three work samples and build the preferred career's roadma
   await page.goto("http://127.0.0.1:5173");
   await studentToIdentity(page);
   await button(page, "Explore paths").click();
-  await button(page, "Compare my top careers").click();
-  const dialog = page.getByRole("dialog", { name: "Compare my top careers" });
-  await expect(dialog.locator(".trial-career")).toHaveCount(3);
+  await button(page, "Start career assessment").click();
+  const dialog = page.getByRole("dialog", { name: "Career assessment" });
+  await expect(dialog.locator("fieldset")).toHaveCount(3);
+  await dialog.getByText("Why this career appeared").first().click();
   await expect(
     dialog.getByText("Python, SQL, JavaScript").first(),
   ).toBeVisible();
@@ -49,7 +50,7 @@ test("compare the top three work samples and build the preferred career's roadma
   await dialog.getByLabel("Keep the first two rows").check();
   await dialog.getByText("Test this filter with Class B selected").click();
   await expect(dialog.getByText("Class A, week 1 · 90%")).toBeVisible();
-  await expect(dialog.getByText("Your task feedback")).toHaveCount(0);
+  await expect(dialog.getByText("Your assessment feedback")).toHaveCount(0);
   await expect(
     dialog.getByText("Which career would you like to explore first?"),
   ).toHaveCount(0);
@@ -57,8 +58,9 @@ test("compare the top three work samples and build the preferred career's roadma
     .getByRole("radio", { name: "Class and week", exact: true })
     .check();
   await page.reload();
-  await button(page, "Compare my top careers").click();
+  await button(page, "Start career assessment").click();
   await expect(dialog.getByLabel("Keep the first two rows")).toBeChecked();
+  await button(page, "Submit assessment").click();
   await dialog
     .getByRole("radio", { name: "Software Developers", exact: true })
     .check();
@@ -72,46 +74,73 @@ test("compare the top three work samples and build the preferred career's roadma
     }),
   ).toBeVisible();
   await button(page, "Close career details").click();
-  await button(page, "Compare my top careers").click();
+  await button(page, "Start career assessment").click();
   await expect(
     dialog.getByText("Database Administrators · Correct"),
   ).toBeVisible();
 });
 
-test("related careers share a task and an unsupported career remains available", async ({
+test("the careers from the reported results each have a scored assessment", async ({
   page,
 }) => {
-  const results = ["Software Developers", "Web Developers", "Teachers"].map(
-    (title, i) => ({
-      id: String(i),
-      title,
-      description: title + " activities.",
-      source: "Test",
-    }),
-  );
+  const titles = [
+    "Computer Occupations, All Other",
+    "database developer",
+    "Computer Science Teachers, Postsecondary",
+  ];
+  await openAssessment(page, titles);
+  await page
+    .getByLabel(
+      "Compare the same site on one affected and one working computer",
+    )
+    .check();
+  await page.getByLabel("Class and week", { exact: true }).check();
+  await page
+    .getByLabel(
+      "Change the input and ask students to predict and explain the output",
+    )
+    .check();
+  await button(page, "Submit assessment").click();
+  for (const title of titles)
+    await expect(page.getByText(title + " · Correct")).toBeVisible();
+});
+
+async function openAssessment(page, titles) {
+  const results = titles.map((title, i) => ({
+    id: String(i),
+    title,
+    description: title + " activities.",
+    source: "Test",
+  }));
   await stubSkills(page);
   await page.route("**/api/careers/recommend", (route) =>
     route.fulfill({ json: { results } }),
   );
-  await page.route("**/api/skill-gap", (route) =>
-    route.fulfill({ json: { matched_skills: [], skill_gaps: [] } }),
-  );
   await page.goto("http://127.0.0.1:5173");
   await studentToIdentity(page);
   await button(page, "Explore paths").click();
-  await button(page, "Compare my top careers").click();
-  const dialog = page.getByRole("dialog", { name: "Compare my top careers" });
-  await expect(
-    dialog.getByText("Work sample unavailable for this career."),
-  ).toBeVisible();
-  await expect(dialog.getByRole("group")).toHaveCount(1);
-  await dialog
-    .getByLabel("Keep rows whose class matches the selected class")
-    .check();
-  await dialog.getByRole("radio", { name: "Teachers", exact: true }).check();
-  await button(page, "Explore this career").click();
-  await expect(
-    page.getByRole("dialog").getByRole("heading", { name: "Teachers" }),
-  ).toBeVisible();
-  await expect(button(page, "Build my roadmap")).toBeEnabled();
+  await button(page, "Start career assessment").click();
+}
+
+test("written assessments survive refresh and prompt for self-review", async ({
+  page,
+}) => {
+  await openAssessment(page, ["Museum Technicians", "Archivists", "Curators"]);
+  const dialog = page.getByRole("dialog", { name: "Career assessment" });
+  const written = dialog.getByRole("textbox");
+  await expect(written).toHaveCount(3);
+  await expect(button(page, "Submit assessment")).toBeDisabled();
+  for (let i = 0; i < 3; i++)
+    await written
+      .nth(i)
+      .fill("Document one item and verify its catalogue entry.");
+  await page.reload();
+  await button(page, "Start career assessment").click();
+  await expect(written.first()).toHaveValue(
+    "Document one item and verify its catalogue entry.",
+  );
+  await button(page, "Submit assessment").click();
+  await expect(dialog.getByText("Curators · Self-review")).toBeVisible();
+  await dialog.getByRole("radio", { name: "Curators", exact: true }).check();
+  await expect(button(page, "Use this exercise in my roadmap")).toBeEnabled();
 });

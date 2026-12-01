@@ -59,3 +59,13 @@
 .career-trial {
   text-align: start;
 }
+.career-trial textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.7rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+}
