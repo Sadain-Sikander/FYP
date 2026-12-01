@@ -1127,3 +1127,13 @@
     font-size: clamp(14px, 1.45vw, 19px);
   }
 }
+
+.role-question {
+  margin: 1rem 0;
+  padding: .8rem;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+}
+.role-question label { display: grid; gap: .4rem; }
+.role-question select { max-width: 100%; font: inherit; }
+.role-reason { overflow-wrap: anywhere; }

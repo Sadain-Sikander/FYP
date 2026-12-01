@@ -1,3 +1,4 @@
+import RoleReason from "./RoleReason";
 import { AdditionalRoleSkills } from "./RoleSkillGroups";
 import SkillEvidence from "./SkillEvidence";
 import RoadmapPlan from "./RoadmapPlan";
@@ -185,9 +186,11 @@ export default function CareerLandscape({
               )}
               {!showRoadmap && (
                 <>
-                  <p className="career-detail-description">
-                    {selected.description}
-                  </p>
+                  {selected.typical_task ? <RoleReason career={selected} /> :
+                    <p className="career-detail-description">{selected.description}</p>}
+                  {selected.typical_task && selected.description !== selected.typical_task && (
+                    <details><summary>Full occupation description</summary><p>{selected.description}</p></details>
+                  )}
                   {trialExercise && (
                     <p>
                       <strong>Your first roadmap exercise</strong>

@@ -17,7 +17,13 @@ and pretrained Sentence Transformers embeddings.
   or request another batch without losing selections.
 - An editable career identity combines confirmed education, experiences and skills.
   Add/remove entries, copy the statement, or save the profile to an account.
-- Explore the top three career matches and compare the profile evidence behind them.
+- Explore three named occupations, each with typical work from the catalogue and
+  a quoted profile detail. A skills-only profile can include an optional example
+  of past work or an activity the student would like to try. Ranking gives
+  experience, interests and goals together half the weight when background
+  fields are also present. The shortlist skips “All Other” categories and
+  collapses repeated titles, including common singular/plural job titles.
+  The e-learning developer role requires a learning-design signal in the profile.
   Select **Start career assessment** to try one task per match. Selected computing
   careers have scored scenarios. Other careers use a written assignment and a
   self-review checklist. Submit the assessment for feedback, then choose a career

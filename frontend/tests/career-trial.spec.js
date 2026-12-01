@@ -144,3 +144,43 @@ test("written assessments survive refresh and prompt for self-review", async ({
   await dialog.getByRole("radio", { name: "Curators", exact: true }).check();
   await expect(button(page, "Use this exercise in my roadmap")).toBeEnabled();
 });
+
+test("a beginner can give an interest and see its source beside the role's work", async ({
+  page,
+}) => {
+  const interest = "I want to build a website for our club.";
+  await stubSkills(page);
+  await page.route("**/api/careers/recommend", (route) => {
+    const payload = route.request().postDataJSON();
+    expect(payload.interests).toBe(interest);
+    expect(payload.experience).toBe("");
+    return route.fulfill({
+      json: {
+        results: [
+          {
+            id: "web",
+            title: "Web Developer",
+            source: "ESCO",
+            description: "Build websites.",
+            typical_task: "Build websites.",
+            closest_field: "interests",
+            profile_excerpt: interest,
+          },
+        ],
+      },
+    });
+  });
+  await page.route("**/api/skill-gap", (route) =>
+    route.fulfill({ json: { matched_skills: [], skill_gaps: [] } }),
+  );
+  await page.goto("http://127.0.0.1:5173");
+  await studentToIdentity(page);
+  await page.getByLabel("Optional detail").selectOption("interests");
+  await page.getByLabel("What I would like to try").fill(interest);
+  await button(page, "Explore paths").click();
+  await button(page, "Explore this path: Web Developer").click();
+  const detail = page.getByRole("dialog");
+  await expect(detail.getByText("Typical work")).toBeVisible();
+  await expect(detail.getByText("Based on your interest")).toBeVisible();
+  await expect(detail.getByText(interest, { exact: false })).toBeVisible();
+});

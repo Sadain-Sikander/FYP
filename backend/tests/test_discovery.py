@@ -100,3 +100,35 @@ def test_transferable_skills_make_first_batch_with_actual_source(catalogue, monk
     result = client.post("/api/discovery/skills", json={"education": "Technology"}).json()
     assert len(result["skills"]) == 12
     assert {"name": "Active listening", "sources": ["O*NET"]} in result["skills"]
+
+
+@pytest.mark.parametrize("field, value, includes_learning", [
+    ("skills", ["Python", "SQL"], False),
+    ("experience", "I built a dashboard while taking a Python course.", False),
+    ("experience", "I built a quiz app for my class.", True),
+    ("interests", "I want to design digital learning content.", True),
+])
+def test_shortlist_contains_distinct_actionable_roles(catalogue, monkeypatch, field, value, includes_learning):
+    titles = ["Computer Occupations, All Other", "e-learning developer", "Software Developers",
+              "software developer", "web developer", "data analyst"]
+    rows = [{"id": str(i), "title": title, "description": "Design a work sample. Review the results.",
+             "source": "ESCO"} for i, title in enumerate(titles)]
+    monkeypatch.setattr(api, "careers", pd.DataFrame(rows))
+    monkeypatch.setattr(api, "career_embeddings", np.array([[0., 1.]] * len(rows)))
+    profile = {"education": "Student learning Python", field: value}
+    results = client.post("/api/careers/recommend", json=profile).json()["results"]
+    expected = (["e-learning developer"] if includes_learning else []) + ["Software Developers", "web developer", "data analyst"]
+    assert [r["title"] for r in results] == expected[:3]
+    assert all(r["typical_task"] == "Design a work sample." for r in results)
+
+
+@pytest.mark.parametrize("field, label", [("experience", "experience"), ("interests", "interests")])
+def test_task_or_interest_has_weight_among_multiple_background_fields(catalogue, monkeypatch, field, label):
+    # A moderate match on every general field would win with a plain field mean.
+    monkeypatch.setattr(api, "career_embeddings", np.array([[1., 0.], [0., 0.8], [1., 0.]]))
+    profile = {"education": "Student", "skills": ["SQL"], "strengths": "Planning",
+               field: "Technology project"}
+    result = client.post("/api/careers/recommend", json=profile).json()["results"][0]
+    assert result["id"] == "tech"
+    assert result["closest_field"] == label
+    assert result["profile_excerpt"] == "Technology project"

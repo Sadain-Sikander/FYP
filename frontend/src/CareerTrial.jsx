@@ -1,3 +1,4 @@
+import RoleReason from "./RoleReason";
 import React, { useRef } from "react";
 import { assessmentItems, attendance, validAnswer } from "./careerTrials";
 import "./career-trial.css";
@@ -126,10 +127,10 @@ export default function CareerTrial({
               )}
               <details>
                 <summary>Why this career appeared</summary>
-                <p>{career.explanation || career.description}</p>
-                {career.profile_excerpt && (
-                  <blockquote>{career.profile_excerpt}</blockquote>
-                )}
+                {career.typical_task ? <RoleReason career={career} /> : <>
+                  <p>{career.explanation || career.description}</p>
+                  {career.profile_excerpt && <blockquote>{career.profile_excerpt}</blockquote>}
+                </>}
               </details>
             </fieldset>
           ))}

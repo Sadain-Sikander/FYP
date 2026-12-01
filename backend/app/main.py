@@ -234,6 +234,21 @@ def data_status():
 def model_status():
     return model_runtime.status()
 
+# O*NET and ESCO can name the same occupation in plural and singular form.
+_WORKER_PLURAL = re.compile(r"\b([a-z]+(?:er|or|ist|ian|ant|yst))s\b")
+_LEARNING_DESIGN = re.compile(
+    r"\b(?:instructional design|curriculum design|educational technolog\w*|"
+    r"learning management system|learning experience design|courseware|"
+    r"e[- ]learning develop\w*|educational (?:app|game|software)\w*|"
+    r"(?:built|build(?:ing)?|creat(?:e|ed|ing)|design(?:ed|ing)?|develop(?:ed|ing)?|"
+    r"mak(?:e|ing)|made|author(?:ed|ing)?)\s+"
+    r"(?:(?:a|an|the|my|our|interactive|online|digital|short|new)\s+){0,4}"
+    r"(?:quiz(?:zes)?|lessons?|courses?|tutorials?|learning (?:materials?|platforms?|content)|"
+    r"training modules?))\b",
+    re.IGNORECASE,
+)
+
+
 @app.post("/api/careers/recommend")
 def recommend_careers(profile: ProfileRequest):
     logger.info("[recommendations] Request received; preparing the encoder.")
@@ -260,24 +275,42 @@ def recommend_careers(profile: ProfileRequest):
     if vectors.shape[1] != career_embeddings.shape[1]:
         raise HTTPException(status_code=500, detail="Query model dimensions do not match the saved career embeddings.")
     field_similarities = career_embeddings @ vectors.T
+    # Give work examples and stated interests a collective voice alongside
+    # the background fields, regardless of how many background boxes are filled.
+    direct = np.array([label in {"experience", "interests", "career goals"} for label in fields.values()])
     similarities = field_similarities.mean(axis=1)
+    if direct.any() and not direct.all():
+        similarities = (field_similarities[:, direct].mean(axis=1)
+                        + field_similarities[:, ~direct].mean(axis=1)) / 2
     field_labels = list(fields.values())
     field_texts = list(fields)
 
     results = []
+    seen_titles = set()
+    learning_design = _LEARNING_DESIGN.search("\n".join(field_texts))
     seen_ids = set()
     # The supplied ESCO data contains four occupation IDs duplicated in the unified CSV.
     # Keep the highest-ranked occurrence of each ID so users do not see duplicate cards.
-    for idx in np.argsort(similarities)[::-1]:
+    # Break equal weighted scores by the full-profile mean, then catalogue order.
+    order = np.lexsort((-field_similarities.mean(axis=1), -similarities))
+    for idx in order:
         row = careers.iloc[int(idx)]
         career_id = str(row["id"])
+        title = clean_text(row["title"]).casefold()
+        title_key = _WORKER_PLURAL.sub(r"\1", title)
+        if not title or title.endswith(", all other") or title_key in seen_titles:
+            continue
+        if title == "e-learning developer" and not learning_design:
+            continue
         if career_id in seen_ids:
             continue
         seen_ids.add(career_id)
+        seen_titles.add(title_key)
         closest = int(field_similarities[idx].argmax())
         excerpt = field_texts[closest]
         results.append({
             "closest_field": field_labels[closest],
+            "typical_task": re.split(r"(?<=[.!?])\s+(?=[A-Z])", clean_text(row["description"]), maxsplit=1)[0],
             "profile_excerpt": excerpt if len(excerpt) <= 240 else excerpt[:240].rstrip() + "…",
             "id": career_id,
             "title": str(row["title"]),

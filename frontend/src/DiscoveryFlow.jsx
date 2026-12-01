@@ -67,6 +67,7 @@ export default function DiscoveryFlow({
   onSaveProfile,
   resume,
 }) {
+  const [exampleField, setExampleField] = useState("");
   const [paused, setPaused] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [customSkill, setCustomSkill] = useState("");
@@ -870,6 +871,24 @@ export default function DiscoveryFlow({
                   ? "Your profile changed. Refresh this draft to include your latest edits."
                   : "Built from the details you shared. Edit the words until they sound like you."}
               </p>
+              {skills.length > 0 && (exampleField || !(form.experience.trim() || form.interests.trim() || form.career_goals.trim())) && (
+                <fieldset className="role-question">
+                  <legend>What have you used these skills for, or what would you like to try?</legend>
+                  <label>
+                    <span>Optional detail</span>
+                    <select value={exampleField} onChange={(event) => setExampleField(event.target.value)}>
+                      <option value="">Continue with my current profile</option>
+                      <option value="experience">A project or task I’ve done</option>
+                      <option value="interests">Something I’d like to try</option>
+                    </select>
+                  </label>
+                  {exampleField && <textarea
+                    aria-label={exampleField === "experience" ? "My project or task" : "What I would like to try"}
+                    rows={2} maxLength={6000} value={form[exampleField]}
+                    onChange={(event) => update(exampleField, event.target.value)}
+                  />}
+                </fieldset>
+              )}
               {skills.length < 3 && (
                 <p className="loom-error">
                   Choose at least 3 skills before exploring paths.

@@ -1,3 +1,4 @@
+import RoleReason from "./RoleReason";
 import CareerTrial from "./CareerTrial";
 import { trialFor } from "./careerTrials";
 import AccountIdentity from "./AccountIdentity.jsx";
@@ -1205,7 +1206,7 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
                       "Skills",
                       "Python, Excel, communication, research…",
                       2,
-                      "Separate skills with commas. Keep only skills you can explain or demonstrate.",
+                      "Separate skills with commas. What have you used them for? Add a project above or an interest below.",
                     )}
                     {field(
                       "interests",
@@ -1429,10 +1430,8 @@ function Explorer({ user, initialMode, entryVersion, navigate, signOut }) {
                       </span>
                     </div>
                     <h3>{career.title}</h3>
-                    <p className="career-description">
-                      {career.description ||
-                        "Explore the skills associated with this career."}
-                    </p>
+                    {career.typical_task ? <RoleReason career={career} /> :
+                      <p className="career-description">{career.description}</p>}
                     <div className="career-score">
                       <span>Semantic similarity</span>
                       <strong>{career.semantic_similarity.toFixed(3)}</strong>
