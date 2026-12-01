@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { accountName, accountPhoto } from "./accountIdentity";
+import { accountName, accountPhoto } from "./accountMetadata.js";
 import "./account-flow.css";
 
 export default function AccountIdentity({ user, showName = true }) {

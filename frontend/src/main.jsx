@@ -1,8 +1,8 @@
 import CareerTrial from "./CareerTrial";
 import { trialFor } from "./careerTrials";
-import AccountIdentity from "./AccountIdentity";
+import AccountIdentity from "./AccountIdentity.jsx";
 import AccountSetup from "./AccountSetup";
-import { accountName } from "./accountIdentity";
+import { accountName } from "./accountMetadata.js";
 import { toggleRoadmapActivity } from "./roadmapProgress";
 import { AdditionalRoleSkills } from "./RoleSkillGroups";
 import RoadmapPlan from "./RoadmapPlan";

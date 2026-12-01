@@ -1,4 +1,4 @@
-import AccountIdentity from "./AccountIdentity";
+import AccountIdentity from "./AccountIdentity.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeft, LogOut } from "lucide-react";
 import SavedSpace from "./SavedSpace";

@@ -1,4 +1,4 @@
-import AccountIdentity from "./AccountIdentity";
+import AccountIdentity from "./AccountIdentity.jsx";
 import React, { useState } from "react";
 import {
   ArrowRight,
